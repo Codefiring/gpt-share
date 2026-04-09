@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Node {
+  id              String   @id @default(cuid())
+  parentId        String?
+  title           String
+  slug            String   @unique
+  contentMarkdown String   @default("")
+  sortOrder       Int      @default(0)
+  isPublished     Boolean  @default(false)
+  isFolder        Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  parent   Node?  @relation("NodeChildren", fields: [parentId], references: [id], onDelete: Restrict)
+  children Node[] @relation("NodeChildren")
+
+  @@index([parentId, sortOrder])
+}
+
+model AdminSession {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
